@@ -1,5 +1,63 @@
 (async () => {
   const boot = document.querySelector('#boot');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const orbitRings = [
+    { el: document.querySelector('.orbit--inner .orbit-face'), step: -30 },
+    { el: document.querySelector('.orbit--mid .orbit-face'), step: 30 },
+    { el: document.querySelector('.orbit--outer .orbit-face'), step: 60 },
+    { el: document.querySelector('.orbit--edge .orbit-face'), step: 10 },
+  ].filter((ring) => ring.el);
+  const orbitRipples = new Map();
+
+  function turnOrbits(steps = 1) {
+    orbitRings.forEach((ring) => {
+      const turns = Number(ring.el.dataset.orbitTurn || 0) + ring.step * steps;
+      ring.el.dataset.orbitTurn = String(turns);
+      ring.el.style.setProperty('--orbit-turn', turns + 'deg');
+    });
+  }
+
+  function rippleOrbits() {
+    if (reduceMotion || !orbitRings.length) return;
+    orbitRings.forEach((ring, index) => {
+      const previous = orbitRipples.get(ring.el);
+      if (previous) previous.cancel();
+      const ripple = ring.el.animate(
+        [
+          { scale: 1, offset: 0, easing: 'ease-out' },
+          { scale: .98, offset: .34, easing: 'ease-in-out' },
+          { scale: 1.02, offset: .67, easing: 'ease-in-out' },
+          { scale: 1, offset: 1 },
+        ],
+        {
+          duration: 300,
+          delay: index * 100,
+          easing: 'ease-in-out',
+          fill: 'none',
+        }
+      );
+      orbitRipples.set(ring.el, ripple);
+      ripple.finished
+        .catch(() => {})
+        .then(() => {
+          if (orbitRipples.get(ring.el) === ripple) {
+            orbitRipples.delete(ring.el);
+          }
+        });
+    });
+  }
+
+  function startOrbitTurns() {
+    if (!orbitRings.length) return;
+    const turnMs = duration / 4;
+    for (let index = 0; index < 4; index += 1) {
+      setTimeout(() => {
+        turnOrbits(1);
+        rippleOrbits();
+      }, index * turnMs);
+    }
+  }
+
   const params = new URLSearchParams(location.search);
   const preview = params.has('preview');
   const asset = preview || params.has('reduced') ? 'boot-small' : 'boot';
@@ -13,7 +71,7 @@
   const letters = [28, 28, 28, 28, 18, 18, 28, 27].map(width => {
     const letter = document.createElement('span');
     letter.style.width = width + 'px';
-    letter.style.backgroundPositionX = -offset + 'px';
+    letter.style.setProperty('--letter-x', -offset + 'px');
     offset += width;
     wordmark.append(letter);
     return letter;
@@ -128,13 +186,9 @@
     const advance = () => {
       current = (current + 1) % labels.length;
       target += stride;
+      turnOrbits(1);
+      rippleOrbits();
       boot.setAttribute('aria-label', 'Lodolite ' + labels[current]);
-      if (!reduce) {
-        boot.animate(
-          [{ transform: 'scale(1)' }, { transform: 'scale(.9)' }, { transform: 'scale(1)' }],
-          { duration: 180, easing: 'ease-out' }
-        );
-      }
       if (reduce) {
         tick = target;
         playing = false;
@@ -143,9 +197,13 @@
       }
       if (!playing) {
         playing = true;
-        lastTime = undefined;
+        lastTime = performance.now();
         requestAnimationFrame(play);
       }
+      boot.animate(
+        [{ transform: 'scale(1)' }, { transform: 'scale(.9)' }, { transform: 'scale(1)' }],
+        { duration: 180, easing: 'ease-out' }
+      );
     };
 
     try {
@@ -194,6 +252,12 @@
         duration: interval, delay: i * interval, easing: 'ease-in-out', fill: 'both'
       });
     });
+    const shadow = document.querySelector('#wordmark-shadow');
+    if (shadow) {
+      shadow.animate([{opacity: 0}, {opacity: 1}], {
+        duration: revealDuration, easing: 'ease-in-out', fill: 'both'
+      });
+    }
   }
 
   if (!preview) {
@@ -209,6 +273,7 @@
     if (boot.classList.contains('resting')) return;
     boot.replaceChildren(movie);
     revealLetters();
+    startOrbitTurns();
     if (asset === 'boot' && typeof ImageDecoder === 'function') {
       loadSpinTimeline().catch(() => {});
     }

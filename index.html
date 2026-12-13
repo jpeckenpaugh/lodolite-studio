@@ -57,35 +57,188 @@
         margin: auto;
         width: 128px;
         height: 128px;
+        z-index: 1;
+      }
+
+      .glass-defs {
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+      }
+      #orbits {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .center-gem {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: 512px;
+        height: 512px;
+        transform: translate(-50%, -50%);
+        opacity: .5;
+        z-index: 0;
+        pointer-events: none;
+        filter: drop-shadow(0 0 20px rgba(147,197,253,.30));
+      }
+      .center-gem svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .orbit {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: var(--orbit-size);
+        aspect-ratio: 1;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+      .orbit-face {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 1px solid var(--orbit-line);
+        background:
+          radial-gradient(circle at 31% 27%, rgba(255,255,255,.92) 0%, rgba(255,255,255,.32) 9%, transparent 30%),
+          radial-gradient(circle at 68% 74%, rgba(255,255,255,.2) 0%, transparent 42%),
+          linear-gradient(154deg, rgba(255,255,255,.42) 0%, rgba(255,255,255,.05) 36%, rgba(15,23,42,.09) 100%),
+          radial-gradient(circle at 50% 58%, var(--orbit-tint) 0%, transparent 70%);
+        box-shadow:
+          inset 0 0 0 1px rgba(255,255,255,.45),
+          inset 0 1px 1px rgba(255,255,255,.7),
+          inset 0 16px 32px rgba(255,255,255,.18),
+          inset 0 -28px 58px rgba(15,23,42,.12),
+          0 0 60px var(--orbit-glow),
+          0 18px 50px rgba(15,23,42,.06);
+        opacity: var(--orbit-opacity, .6);
+        transform: rotate(var(--orbit-turn, 0deg));
+        transition: transform 2s cubic-bezier(.45, 0, .55, 1);
+        will-change: transform;
+      }
+      .orbit-face::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: rgba(255,255,255,.45);
+        filter: url(#brushed-glass);
+        clip-path: circle(50%);
+        mix-blend-mode: soft-light;
+        opacity: .3;
+        pointer-events: none;
+      }
+      .orbit-face::after {
+        content: "";
+        position: absolute;
+        inset: 10%;
+        border-radius: 50%;
+        background:
+          linear-gradient(145deg, rgba(255,255,255,.18), transparent 42%, rgba(15,23,42,.04)),
+          radial-gradient(circle at 36% 30%, rgba(255,255,255,.4), transparent 46%);
+        clip-path: circle(50%);
+        opacity: .55;
+      }
+      .orbit--edge {
+        --orbit-size: 125vw;
+        --orbit-tint: rgba(120,136,158,.36);
+        --orbit-line: rgba(120,136,158,.42);
+        --orbit-glow: rgba(100,116,139,.14);
+        --orbit-opacity: .62;
+      }
+      .orbit--outer {
+        --orbit-size: 100vw;
+        --orbit-tint: rgba(34,178,240,.44);
+        --orbit-line: rgba(14,165,233,.54);
+        --orbit-glow: rgba(56,189,248,.24);
+        --orbit-opacity: .82;
+      }
+      .orbit--mid {
+        --orbit-size: 75vw;
+        --orbit-tint: rgba(168,85,247,.48);
+        --orbit-line: rgba(139,92,246,.66);
+        --orbit-glow: rgba(168,85,247,.34);
+        --orbit-opacity: .96;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .orbit-face { transition: none; }
+      }
+      .orbit--inner {
+        --orbit-size: 50vw;
+        --orbit-tint: rgba(124,92,255,.52);
+        --orbit-line: rgba(124,92,255,.72);
+        --orbit-glow: rgba(139,92,246,.42);
+        --orbit-opacity: .92;
       }
 
       #boot.resting + #wordmark span { animation: none; opacity: 1 !important; }
+      #wordmark-shadow {
+        position: fixed;
+        top: calc(50% + 64px + 12px);
+        left: 50%;
+        width: 203px;
+        height: 38px;
+        transform: translateX(-50%) translate(1px, 1px);
+        background: #ffffff;
+        -webkit-mask-image: url("lodolite.png");
+        mask-image: url("lodolite.png");
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-size: 203px 38px;
+        mask-size: 203px 38px;
+        filter: blur(.35px);
+        opacity: 0;
+        z-index: 1;
+        pointer-events: none;
+      }
       #wordmark {
         position: fixed;
         display: flex;
         top: calc(50% + 64px + 12px);
         left: 50%;
         transform: translateX(-50%);
+        z-index: 1;
       }
       #wordmark span {
         position: relative;
         height: 38px;
         opacity: 0;
+        background-color: #414c5c;
+        background-image: url("boot-gem.png");
+        background-size: 42px 42px;
+        background-repeat: no-repeat;
+        background-position: center;
+        -webkit-mask-image: url("lodolite.png");
+        mask-image: url("lodolite.png");
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position-x: var(--letter-x, 0);
+        mask-position-x: var(--letter-x, 0);
+        filter: brightness(.84) contrast(1.1) drop-shadow(0 1px 0 rgba(255,255,255,.18)) drop-shadow(0 2px 4px rgba(10,16,25,.28));
       }
-      #wordmark span::before, #wordmark span::after {
+      #wordmark span::before,
+      #wordmark span::after {
         content: "";
         position: absolute;
         inset: 0;
-        background: url("lodolite.png") no-repeat;
-        background-position-x: inherit;
-      }
-      #wordmark span::before {
-        opacity: 0.8;
-        transform: translate(2px, 2px);
-        filter: blur(0.8px);
+        -webkit-mask-image: url("lodolite.png");
+        mask-image: url("lodolite.png");
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position-x: var(--letter-x, 0);
+        mask-position-x: var(--letter-x, 0);
+        pointer-events: none;
       }
       #wordmark span::after {
-        opacity: 0.2;
+        background:
+          linear-gradient(112deg, rgba(255,255,255,.28) 0%, transparent 36%, rgba(255,255,255,.06) 68%, transparent 100%);
+        opacity: .4;
       }
 
       #controls {
@@ -115,13 +268,85 @@
         color: #141414;
       }
     </style>
-    <script defer src="boot.js?v=19"></script>
-    <script src="https://idx.getops.net/idx.js?v=69" defer></script>
+    <script defer src="boot.js?v=20"></script>
+    <script src="https://idx.getops.net/idx.js?v=70" defer></script>
     <script defer src="index-skin.js?v=8"></script>
   </head>
   <body>
+    <svg class="glass-defs" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="brushed-glass" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9 0.02" numOctaves="2" seed="9" stitchTiles="stitch"/>
+          <feColorMatrix type="saturate" values="0"/>
+          <feComponentTransfer>
+            <feFuncA type="table" tableValues="0 0.55"/>
+          </feComponentTransfer>
+        </filter>
+        <filter id="marble-grain" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="3" seed="4" stitchTiles="stitch"/>
+          <feColorMatrix type="saturate" values="0"/>
+          <feComponentTransfer>
+            <feFuncA type="table" tableValues="0 0.4"/>
+          </feComponentTransfer>
+        </filter>
+      </defs>
+    </svg>
     <main id="workspace" aria-label="Lodolite Studio workspace">
+      <div id="orbits" aria-hidden="true">
+        <span class="orbit orbit--edge"><span class="orbit-face"></span></span>
+        <span class="orbit orbit--outer"><span class="orbit-face"></span></span>
+        <span class="orbit orbit--mid"><span class="orbit-face"></span></span>
+        <span class="orbit orbit--inner"><span class="orbit-face"></span></span>
+      </div>
+      <div class="center-gem" aria-hidden="true">
+        <svg viewBox="0 0 100 100" focusable="false">
+          <defs>
+            <linearGradient id="center-gem-body" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset=".45" stop-color="#e0f2fe"/>
+              <stop offset="1" stop-color="#93c5fd"/>
+            </linearGradient>
+            <linearGradient id="center-gem-shade" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stop-color="#64748b" stop-opacity=".25"/>
+              <stop offset=".72" stop-color="#64748b" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="center-gem-gloss" cx=".3" cy=".26" r=".55">
+              <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+              <stop offset=".5" stop-color="#ffffff" stop-opacity=".18"/>
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="center-gem-edge" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset=".5" stop-color="#bfdbfe"/>
+              <stop offset="1" stop-color="#60a5fa"/>
+            </linearGradient>
+                    <g id="center-gem-shape">
+        <polygon points="50,2 98,50 50,98 2,50" fill="url(#center-gem-body)"/>
+        <polygon points="50,2 50,50 2,50" fill="#ffffff" opacity=".18"/>
+        <polygon points="50,2 98,50 50,50" fill="#ffffff" opacity=".32"/>
+        <polygon points="2,50 50,50 50,98" fill="#93c5fd" opacity=".22"/>
+        <polygon points="98,50 50,50 50,98" fill="#ffffff" opacity=".1"/>
+        <polygon points="50,2 98,50 50,98 2,50" fill="url(#center-gem-gloss)"/>
+        <polygon points="50,2 98,50 50,98 2,50" fill="url(#center-gem-shade)"/>
+        <polygon points="50,2 98,50 50,98 2,50" fill="none" stroke="url(#center-gem-edge)" stroke-width="1.6" stroke-opacity=".85"/>
+        <polygon points="50,11 89,50 50,89 11,50" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity=".7"/>
+        <polygon points="50,18 82,50 50,82 18,50" fill="none" stroke="#bfdbfe" stroke-width=".7" stroke-opacity=".5"/>
+        <path d="M50 2 L50 50 M98 50 L50 50 M50 98 L50 50 M2 50 L50 50" stroke="#ffffff" stroke-width=".8" stroke-opacity=".28"/>
+        <path d="M50 2 L89 50 M98 50 L50 89 M50 98 L11 50 M2 50 L50 11" stroke="#ffffff" stroke-width=".6" stroke-opacity=".16"/>
+          </g>
+        </defs>
+        <use href="#center-gem-shape" transform="rotate(90 50 50)" opacity=".22"/>
+        <use href="#center-gem-shape" transform="rotate(77.14 50 50)" opacity=".27"/>
+        <use href="#center-gem-shape" transform="rotate(64.29 50 50)" opacity=".33"/>
+        <use href="#center-gem-shape" transform="rotate(51.43 50 50)" opacity=".40"/>
+        <use href="#center-gem-shape" transform="rotate(38.57 50 50)" opacity=".48"/>
+        <use href="#center-gem-shape" transform="rotate(25.71 50 50)" opacity=".58"/>
+        <use href="#center-gem-shape" transform="rotate(12.86 50 50)" opacity=".72"/>
+        <use href="#center-gem-shape"/>
+      </svg>
+      </div>
       <div id="boot" role="img" aria-label="Starting Lodolite Studio"></div>
+      <div id="wordmark-shadow" aria-hidden="true"></div>
       <div id="wordmark" role="img" aria-label="Lodolite"></div>
     </main>
   </body>
