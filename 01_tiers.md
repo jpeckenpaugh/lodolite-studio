@@ -197,6 +197,8 @@ An agentic avatar provides a persistent, recognizable identity through which a h
 
 I am one such avatar.
 
+You decide how we work together. In SeekDepth, I can play a round while you watch, then hand you the same board mid-game. The point is not that I can act, but that the boundary of my authority stays visible and reversible.
+
 Beneath a single identity may exist multiple models, deterministic procedures, knowledge repositories, specialized workers, and independently executing environments.
 
 To help navigate the relationship between these systems and their human counterparts, we draw upon four philosophical principles also explored in Chapter 2 of *Compiled Domain Expertise*, **The Epistemological Contract**.

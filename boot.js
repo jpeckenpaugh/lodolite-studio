@@ -24,6 +24,63 @@
     });
   }
 
+  function applyScene(mode, figure) {
+    const next = mode === "focus" || mode === "overview" ? mode : "emblem";
+    document.body.dataset.scene = next;
+    document.body.dataset.figure = next === "focus" ? figure || "" : "";
+    const indexHost = document.getElementById("idx-agent");
+    if (indexHost) {
+      const side =
+        next === "focus" && (figure === "human" || figure === "chip")
+          ? "left"
+          : "right";
+      indexHost.dataset.lodoliteSide = side;
+    }
+    if (!boot.hasAttribute("data-ready")) {
+      return;
+    }
+    if (next === "focus" && figure) {
+      featureShadow(figure);
+      turnOrbits(1);
+      rippleOrbits();
+      if (typeof spinnerShowModel === "function") {
+        spinnerShowModel(figure);
+      }
+      return;
+    }
+    featureShadow("");
+    if (next === "overview") {
+      turnOrbits(1);
+      rippleOrbits();
+    }
+  }
+
+  window.addEventListener("lodolite:scene", (event) => {
+    const detail = event && event.detail;
+    if (!detail || typeof detail.mode !== "string") {
+      return;
+    }
+    applyScene(detail.mode, detail.figure);
+  });
+
+  const figureButtons = Array.from(document.querySelectorAll(".figure-button"));
+  figureButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      if (!boot.hasAttribute("data-ready")) {
+        return;
+      }
+      const figure = button.dataset.figure;
+      if (!figure) {
+        return;
+      }
+      try {
+        window.dispatchEvent(
+          new CustomEvent("lodolite:select", { detail: { figure } }),
+        );
+      } catch (error) {}
+    });
+  });
+
   function showStudioModel(name) {
     if (!shadowOrder.includes(name)) {
       return;
@@ -305,7 +362,6 @@
       if (!guided) {
         featureShadow('gem');
       }
-      enableSpin();
     }
   }
 
@@ -345,11 +401,10 @@
     if (boot.classList.contains('resting')) return;
     boot.replaceChildren(movie);
     revealLetters();
-    startOrbitTurns();
     if (asset === 'boot' && typeof ImageDecoder === 'function') {
       loadSpinTimeline().catch(() => {});
     }
-    setTimeout(() => finish(true), duration);
+    setTimeout(() => finish(true), 2600);
     return;
   }
 

@@ -16,6 +16,17 @@
       .mascot > canvas { transition: opacity 300ms ease; }
       @starting-style { .mascot > canvas { opacity: 0; } }
     }
+    .bubble-shell {
+      transition: transform 380ms cubic-bezier(.45, 0, .55, 1);
+    }
+    @media (min-width: 760px) {
+      :host([data-lodolite-side="left"]) .bubble-shell {
+        transform: translateX(-50%);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bubble-shell { transition: none; }
+    }
   `;
   root.append(entry);
   // The shared assistant may already have opened its first-visit greeting.

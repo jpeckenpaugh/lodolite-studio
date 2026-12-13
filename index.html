@@ -100,6 +100,54 @@
         opacity: .8;
         transform: scale(1);
       }
+      .figure-button {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        border-radius: 18px;
+        pointer-events: auto;
+      }
+      .figure-button:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: -14%;
+      }
+      body[data-scene="overview"] .model-shadow {
+        opacity: .6;
+        transform: scale(.9);
+      }
+      body[data-scene="focus"] .model-shadow.is-featured {
+        opacity: .82;
+        transform: scale(1);
+      }
+      body[data-scene="emblem"] .model-shadow {
+        opacity: .1;
+        transform: scale(.5);
+      }
+      body[data-scene="overview"] .center-gem {
+        opacity: .42;
+      }
+      body[data-scene="focus"] .center-gem {
+        opacity: .22;
+      }
+      body[data-scene="overview"] #boot {
+        opacity: .55;
+      }
+      body[data-scene="focus"] #boot {
+        opacity: .3;
+      }
+      #boot {
+        transition: opacity 1.2s cubic-bezier(.45, 0, .55, 1);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .model-shadow,
+        .center-gem,
+        #boot { transition: none; }
+      }
       .center-gem {
         position: fixed;
         top: 50%;
@@ -295,9 +343,9 @@
         color: #141414;
       }
     </style>
-    <script defer src="boot.js?v=22"></script>
-    <script src="https://idx.getops.net/idx.js?v=74" defer></script>
-    <script defer src="index-skin.js?v=8"></script>
+    <script defer src="boot.js?v=23"></script>
+    <script src="https://idx.getops.net/idx.js?v=75" defer></script>
+    <script defer src="index-skin.js?v=9"></script>
   </head>
   <body>
     <svg class="glass-defs" aria-hidden="true" focusable="false">
@@ -325,11 +373,19 @@
         <span class="orbit orbit--mid"><span class="orbit-face"></span></span>
         <span class="orbit orbit--inner"><span class="orbit-face"></span></span>
       </div>
-      <div id="model-shadows" aria-hidden="true">
-        <img class="model-shadow is-featured" data-model="gem" src="shadows/gem.png?v=2" alt="">
-        <img class="model-shadow" data-model="human" src="shadows/human.png?v=2" alt="">
-        <img class="model-shadow" data-model="buddha" src="shadows/buddha.png?v=2" alt="">
-        <img class="model-shadow" data-model="chip" src="shadows/chip.png?v=2" alt="">
+      <div id="model-shadows" role="group" aria-label="The four Lodolite figures">
+        <button type="button" class="figure-button" data-figure="gem" aria-label="The Crystal">
+          <img class="model-shadow is-featured" data-model="gem" src="shadows/gem.png?v=2" alt="">
+        </button>
+        <button type="button" class="figure-button" data-figure="human" aria-label="The Human">
+          <img class="model-shadow" data-model="human" src="shadows/human.png?v=2" alt="">
+        </button>
+        <button type="button" class="figure-button" data-figure="buddha" aria-label="The Agent">
+          <img class="model-shadow" data-model="buddha" src="shadows/buddha.png?v=2" alt="">
+        </button>
+        <button type="button" class="figure-button" data-figure="chip" aria-label="The Chip">
+          <img class="model-shadow" data-model="chip" src="shadows/chip.png?v=2" alt="">
+        </button>
       </div>
       <div class="center-gem" aria-hidden="true">
         <svg viewBox="0 0 100 100" focusable="false">
