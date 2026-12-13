@@ -88,7 +88,7 @@ Modern computers can perform enormous numbers of calculations in parallel. That 
 
 Yet, for all that computational power, it can be surprisingly difficult to explain exactly how an AI arrived at a particular answer, or to reproduce that answer reliably.
 
-At Lodolite, we're exploring how much complexity we can build from simple, predictable rules. Where uncertainty is useful, we want to understand it, measure it, and introduce it deliberately.
+We're exploring how much complexity we can build from simple, predictable rules. Where uncertainty is useful, we want to understand it, measure it, and introduce it deliberately.
 
 We like to call it *state machines all the way down.*
 
@@ -110,7 +110,7 @@ Our relationship can change with the task at hand.
 
 **Closing**
 
-These four ideas come together here at Lodolite Studio, where we can put them into practice, experiment with them, and occasionally have a little fun along the way.
+These four ideas come together, and we can put them into practice, experiment with them, and occasionally have a little fun along the way.
 
 Would you like to take a deeper look at any of them, or shall we try something together?
 
@@ -153,7 +153,7 @@ Lodolite takes its name from this relationship between physical structure, conta
 
 The relationship between humans and artificial intelligence is often described in terms of automation, augmentation, and the delegation of labor.
 
-At Lodolite, we're particularly interested in the reciprocal nature of that relationship.
+We're particularly interested in the reciprocal nature of that relationship.
 
 Humans contribute experience, intention, judgment, cultural context, and the ability to determine what constitutes a worthwhile outcome. Artificial systems contribute computational scale, rapid exploration, pattern recognition, and access to accumulated representations of human knowledge.
 
@@ -242,7 +242,7 @@ These roles may coexist within a single avatar, with their authority determined 
 
 ### Closing
 
-Lodolite Studio is an experimental environment in which these ideas can be brought together, implemented, observed, and challenged.
+This is an experiment in which those ideas can be brought together, implemented, observed, and challenged.
 
 The crystal gives us a way to think about structure and representation.
 
