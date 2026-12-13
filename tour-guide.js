@@ -91,6 +91,9 @@
       const style = document.createElement('style');
       style.id = 'ldlt-tour-style';
       style.textContent = `
+        #idx-agent:not([data-ldlt-done="1"]) .bubble:not(:has([data-ldlt-tour])) {
+          visibility: hidden;
+        }
         .ldlt-tour-copy {
           display: grid;
           gap: 8px;
@@ -125,7 +128,7 @@
     }
 
     const contentTarget = bubble.querySelector('.bubble-body, .bubble-content') || bubble;
-    if (contentTarget.querySelector('[data-ldlt-tour]') || contentTarget.dataset.ldltDone === '1') return true;
+    if (host.dataset.ldltDone === '1' || contentTarget.querySelector('[data-ldlt-tour]')) return true;
     const originalHTML = contentTarget.innerHTML;
     contentTarget.innerHTML = GREETING_HTML;
 
@@ -136,7 +139,6 @@
         if (!btn) return;
         const action = btn.getAttribute('data-tour-action');
         if (action === 'yes') {
-          contentTarget.dataset.ldltDone = '1';
           const mascotBtn = root.querySelector('.mascot');
           if (mascotBtn && !bubble.hidden && bubble.classList.contains('is-visible')) {
             mascotBtn.click();
@@ -146,7 +148,7 @@
           }
           openSeekDepthFrame();
         } else if (action === 'else') {
-          contentTarget.dataset.ldltDone = '1';
+          host.dataset.ldltDone = '1';
           contentTarget.innerHTML = originalHTML;
         }
       });
