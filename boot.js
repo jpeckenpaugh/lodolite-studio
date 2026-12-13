@@ -24,6 +24,17 @@
     });
   }
 
+  function setSpinner(name) {
+    if (!shadowOrder.includes(name)) {
+      return;
+    }
+    if (typeof spinnerShowModel === "function") {
+      spinnerShowModel(name);
+    } else {
+      pendingSpinnerModel = name;
+    }
+  }
+
   const wheelEl = document.querySelector("#figure-wheel");
   const wheelParam = new URLSearchParams(location.search).get("wheel");
   const WHEEL_BASE = {
@@ -129,12 +140,11 @@
       featureShadow(figure);
       turnOrbits(1);
       rippleOrbits();
-      if (typeof spinnerShowModel === "function") {
-        spinnerShowModel(figure);
-      }
+      setSpinner(figure);
       return;
     }
     featureShadow("");
+    setSpinner("gem");
     if (next === "overview") {
       turnOrbits(1);
       rippleOrbits();
@@ -185,11 +195,7 @@
     featureShadow(name);
     turnOrbits(1);
     rippleOrbits();
-    if (typeof spinnerShowModel === 'function') {
-      spinnerShowModel(name);
-    } else {
-      pendingSpinnerModel = name;
-    }
+    setSpinner(name);
   }
 
   window.addEventListener('lodolite:model', (event) => {
@@ -294,12 +300,7 @@
   }
 
   async function enableSpin() {
-    if (
-      spinStarted ||
-      preview ||
-      asset !== 'boot' ||
-      typeof ImageDecoder !== 'function'
-    ) {
+    if (spinStarted || preview || typeof ImageDecoder !== 'function') {
       return;
     }
     spinStarted = true;
@@ -317,13 +318,13 @@
     try {
       timeline = await loadSpinTimeline();
     } catch (error) {
-      console.warn('Skipping interactive spin', error);
+      console.warn('Skipping static model frames', error);
       return;
     }
     const { decoder, frameCount } = timeline;
     const stride = Math.round(frameCount / labels.length);
     const cache = new Map();
-    const cacheLimit = 48;
+    const cacheLimit = 12;
 
     const frameAt = async (frameIndex) => {
       const index = ((Math.round(frameIndex) % frameCount) + frameCount) % frameCount;
@@ -348,70 +349,12 @@
       ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     };
 
-    let tick = 0;
-    let target = 0;
-    let lastTime;
-    let current = 0;
-    let playing = false;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const play = async (now) => {
-      if (!canvas.isConnected) {
-        playing = false;
-        return;
-      }
-      if (lastTime !== undefined) {
-        tick = Math.min(target, tick + (now - lastTime) * fps / 1000);
-      }
-      lastTime = now;
-      try {
-        await paint(tick);
-      } catch (error) {
-        playing = false;
-        return;
-      }
-      if (tick < target) {
-        requestAnimationFrame(play);
-        return;
-      }
-      playing = false;
-    };
-
-    const advance = () => {
-      current = (current + 1) % labels.length;
-      target += stride;
-      turnOrbits(1);
-      rippleOrbits();
-      featureShadow(shadowOrder[current]);
-      boot.setAttribute('aria-label', 'Lodolite ' + labels[current]);
-      if (reduce) {
-        tick = target;
-        playing = false;
-        paint(tick).catch(() => {});
-        return;
-      }
-      if (!playing) {
-        playing = true;
-        lastTime = performance.now();
-        requestAnimationFrame(play);
-      }
-      boot.animate(
-        [{ transform: 'scale(1)' }, { transform: 'scale(.9)' }, { transform: 'scale(1)' }],
-        { duration: 180, easing: 'ease-out' }
-      );
-    };
-
     const showModel = async (name) => {
       const index = shadowOrder.indexOf(name);
       if (index < 0) {
         return;
       }
-      current = index;
       const restTick = index * stride;
-      tick = restTick;
-      target = restTick;
-      lastTime = undefined;
-      playing = false;
       try {
         await paint(restTick);
       } catch (error) {
@@ -423,22 +366,12 @@
     try {
       await paint(0);
     } catch (error) {
-      console.warn('Skipping interactive spin', error);
+      console.warn('Skipping static model frames', error);
       return;
     }
     boot.replaceChildren(canvas);
     boot.classList.add('spin-ready');
-    boot.style.cursor = 'pointer';
-    boot.setAttribute('role', 'button');
-    boot.setAttribute('tabindex', '0');
-    boot.setAttribute('aria-label', 'Lodolite Gem. Activate to spin to Human.');
-    boot.addEventListener('click', advance);
-    boot.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        advance();
-      }
-    });
+    boot.setAttribute('aria-label', 'Lodolite Gem');
     spinnerShowModel = showModel;
     if (pendingSpinnerModel) {
       const pending = pendingSpinnerModel;
@@ -449,7 +382,9 @@
 
   function finish(interactive = false) {
     if (!boot.classList.contains('resting')) {
-      boot.replaceChildren(poster);
+      if (!boot.classList.contains('spin-ready')) {
+        boot.replaceChildren(poster);
+      }
       boot.classList.add('resting');
       boot.setAttribute('aria-label', 'Lodolite gem');
       signalReady();
@@ -458,6 +393,7 @@
       if (!guided) {
         featureShadow('gem');
       }
+      enableSpin();
     }
   }
 
@@ -486,20 +422,8 @@
 
   if (!preview) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish(true);
-    const movie = new Image(128, 128);
-    movie.alt = '';
-    movie.src = asset + '.webp?v=130';
-    try {
-      await movie.decode();
-    } catch {
-      return finish(true);
-    }
-    if (boot.classList.contains('resting')) return;
-    boot.replaceChildren(movie);
+    boot.replaceChildren(poster);
     revealLetters();
-    if (asset === 'boot' && typeof ImageDecoder === 'function') {
-      loadSpinTimeline().catch(() => {});
-    }
     setTimeout(() => finish(true), 2600);
     return;
   }
