@@ -8,6 +8,18 @@
     { el: document.querySelector('.orbit--edge .orbit-face'), step: 10 },
   ].filter((ring) => ring.el);
   const orbitRipples = new Map();
+  const shadowModels = Array.from(document.querySelectorAll('.model-shadow'));
+  const shadowOrder = ['gem', 'human', 'chip', 'buddha'];
+  const gemShadow = document.querySelector('.model-shadow[data-model="gem"]');
+  if (gemShadow && new URLSearchParams(location.search).get('gem') !== 'classic') {
+    gemShadow.src = 'shadows/gem-crystal.png';
+  }
+
+  function featureShadow(name) {
+    shadowModels.forEach((image) => {
+      image.classList.toggle('is-featured', image.dataset.model === name);
+    });
+  }
 
   function turnOrbits(steps = 1) {
     orbitRings.forEach((ring) => {
@@ -54,6 +66,7 @@
       setTimeout(() => {
         turnOrbits(1);
         rippleOrbits();
+        featureShadow(shadowOrder[(index + 1) % shadowOrder.length]);
       }, index * turnMs);
     }
   }
@@ -78,7 +91,7 @@
   });
   const poster = new Image(128, 128);
   poster.alt = '';
-  poster.src = asset + '-gem.png';
+  poster.src = asset + '-gem.png?v=130';
   boot.append(poster);
 
   let spinStarted = false;
@@ -87,7 +100,7 @@
   function loadSpinTimeline() {
     if (spinTimelinePromise) return spinTimelinePromise;
     spinTimelinePromise = (async () => {
-      const response = await fetch(asset + '.webp?v=128');
+      const response = await fetch(asset + '.webp?v=130');
       if (!response.ok) throw new Error('boot.webp ' + response.status);
       const data = await response.arrayBuffer();
       const decoder = new ImageDecoder({ data, type: 'image/webp' });
@@ -188,6 +201,7 @@
       target += stride;
       turnOrbits(1);
       rippleOrbits();
+      featureShadow(shadowOrder[current]);
       boot.setAttribute('aria-label', 'Lodolite ' + labels[current]);
       if (reduce) {
         tick = target;
@@ -234,7 +248,10 @@
       boot.setAttribute('aria-label', 'Lodolite gem');
       signalReady();
     }
-    if (interactive) enableSpin();
+    if (interactive) {
+      featureShadow('gem');
+      enableSpin();
+    }
   }
 
   function signalReady() {
@@ -264,7 +281,7 @@
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish(true);
     const movie = new Image(128, 128);
     movie.alt = '';
-    movie.src = asset + '.webp?v=128';
+    movie.src = asset + '.webp?v=130';
     try {
       await movie.decode();
     } catch {
@@ -296,7 +313,7 @@
     const frames = await Promise.all(models.map(model =>
       Promise.all(Array.from({length: poses}, async (_, i) => {
         const image = new Image();
-        image.src = 'frames/' + model + '/' + String(i).padStart(2, '0') + '.png';
+        image.src = 'frames/' + model + '/' + String(i).padStart(2, '0') + '.png?v=130';
         await image.decode();
         return image;
       }))

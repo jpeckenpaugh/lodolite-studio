@@ -73,6 +73,33 @@
         pointer-events: none;
         z-index: 0;
       }
+      #model-shadows {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        place-items: center;
+        z-index: 0;
+        pointer-events: none;
+      }
+      .model-shadow {
+        width: min(512px, 44vmin);
+        height: min(512px, 44vmin);
+        object-fit: contain;
+        opacity: .1;
+        filter: saturate(1.06) brightness(1.35) contrast(1);
+        pointer-events: none;
+        transform: scale(.5);
+        transform-origin: center;
+        transition:
+          opacity 2s cubic-bezier(.45, 0, .55, 1),
+          transform 2s cubic-bezier(.45, 0, .55, 1);
+      }
+      .model-shadow.is-featured {
+        opacity: .8;
+        transform: scale(1);
+      }
       .center-gem {
         position: fixed;
         top: 50%;
@@ -80,7 +107,7 @@
         width: 512px;
         height: 512px;
         transform: translate(-50%, -50%);
-        opacity: .5;
+        opacity: .8;
         z-index: 0;
         pointer-events: none;
         filter: drop-shadow(0 0 20px rgba(147,197,253,.30));
@@ -268,7 +295,7 @@
         color: #141414;
       }
     </style>
-    <script defer src="boot.js?v=20"></script>
+    <script defer src="boot.js?v=21"></script>
     <script src="https://idx.getops.net/idx.js?v=70" defer></script>
     <script defer src="index-skin.js?v=8"></script>
   </head>
@@ -297,6 +324,12 @@
         <span class="orbit orbit--outer"><span class="orbit-face"></span></span>
         <span class="orbit orbit--mid"><span class="orbit-face"></span></span>
         <span class="orbit orbit--inner"><span class="orbit-face"></span></span>
+      </div>
+      <div id="model-shadows" aria-hidden="true">
+        <img class="model-shadow is-featured" data-model="gem" src="shadows/gem.png?v=2" alt="">
+        <img class="model-shadow" data-model="human" src="shadows/human.png?v=2" alt="">
+        <img class="model-shadow" data-model="buddha" src="shadows/buddha.png?v=2" alt="">
+        <img class="model-shadow" data-model="chip" src="shadows/chip.png?v=2" alt="">
       </div>
       <div class="center-gem" aria-hidden="true">
         <svg viewBox="0 0 100 100" focusable="false">
