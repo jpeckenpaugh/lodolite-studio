@@ -2,7 +2,7 @@
   const SEEK_DEPTH_URL = 'https://seek-depth.net/?ref=lodolite&auto_start=1';
 
   const GREETING_HTML = `
-    <div class="ldlt-tour-copy">
+    <div class="ldlt-tour-copy" data-ldlt-tour="1">
       <p>Hi, welcome to Lodolite. I'm <strong>INDEX</strong>! Some might call me a state machine parading as a paperclip… You can call me your In-Browser Artificial Intelligence Agentic Tour Guide, if you like.</p>
       <p>So, want to play a game? How about a vibe-coded, 3-dimensional take on the classic Minesweeper PC game?</p>
     </div>
@@ -82,11 +82,12 @@
 
   function installTourPrompt() {
     const host = document.querySelector('#idx-agent');
-    const root = host?.shadowRoot;
+    const root = host?.shadowRoot || host;
     const bubble = root?.querySelector('.bubble');
     if (!root || !bubble) return false;
 
-    if (!root.querySelector('#ldlt-tour-style')) {
+    const styleTarget = host?.shadowRoot || document.head;
+    if (!styleTarget.querySelector('#ldlt-tour-style')) {
       const style = document.createElement('style');
       style.id = 'ldlt-tour-style';
       style.textContent = `
@@ -120,34 +121,38 @@
         }
         .ldlt-tour-btn--primary:hover { background: #1e293b; }
       `;
-      root.append(style);
+      styleTarget.append(style);
     }
 
     const contentTarget = bubble.querySelector('.bubble-body, .bubble-content') || bubble;
+    if (contentTarget.querySelector('[data-ldlt-tour]')) return true;
     contentTarget.innerHTML = GREETING_HTML;
 
-    contentTarget.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-tour-action]');
-      if (!btn) return;
-      const action = btn.getAttribute('data-tour-action');
-      if (action === 'yes') {
-        openSeekDepthFrame();
-      } else if (action === 'else') {
-        contentTarget.innerHTML = `
-          <div class="ldlt-tour-copy">
-            <p>No problem! Feel free to explore Lodolite Studio, or click me anytime if you change your mind.</p>
-          </div>
-        `;
-      }
-    });
+    if (!contentTarget.dataset.ldltBound) {
+      contentTarget.dataset.ldltBound = '1';
+      contentTarget.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-tour-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-tour-action');
+        if (action === 'yes') {
+          openSeekDepthFrame();
+        } else if (action === 'else') {
+          contentTarget.innerHTML = `
+            <div class="ldlt-tour-copy" data-ldlt-tour="1">
+              <p>No problem! Feel free to explore Lodolite Studio, or click me anytime if you change your mind.</p>
+            </div>
+          `;
+        }
+      });
+    }
 
     return true;
   }
 
   function waitAndInstall() {
-    if (installTourPrompt()) return;
+    installTourPrompt();
     const observer = new MutationObserver(() => {
-      if (installTourPrompt()) observer.disconnect();
+      installTourPrompt();
     });
     observer.observe(document.documentElement, { childList: true, subtree: true });
     setTimeout(() => observer.disconnect(), 15000);
