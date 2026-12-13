@@ -24,14 +24,100 @@
     });
   }
 
-  function applyScene(mode, figure) {
+  const wheelEl = document.querySelector("#figure-wheel");
+  const wheelParam = new URLSearchParams(location.search).get("wheel");
+  const WHEEL_BASE = {
+    gem: [-0.25, -0.25],
+    human: [0.25, -0.25],
+    buddha: [-0.25, 0.25],
+    chip: [0.25, 0.25],
+  };
+  let wheelAngle = 0;
+  let sceneMode = "emblem";
+  let sceneFigure = "";
+  let resizeTimer = 0;
+
+  function wheelEnabled() {
+    if (wheelParam === "1") return true;
+    if (wheelParam === "0") return false;
+    return (
+      innerWidth >= 820 &&
+      innerHeight >= 600 &&
+      innerWidth / innerHeight >= 1.05
+    );
+  }
+
+  function setWheelAngle(angle, immediate) {
+    let next = angle;
+    if (!immediate) {
+      next += Math.round((wheelAngle - next) / 360) * 360;
+    }
+    wheelAngle = next;
+    if (!wheelEl) return;
+    if (immediate) {
+      wheelEl.classList.add("is-instant");
+      wheelEl.style.setProperty("--wheel-angle", angle + "deg");
+      void wheelEl.offsetWidth;
+      wheelEl.classList.remove("is-instant");
+      return;
+    }
+    wheelEl.style.setProperty("--wheel-angle", next + "deg");
+  }
+
+  function stageWheel(figure, immediate) {
+    if (!wheelEnabled() || !figure || !WHEEL_BASE[figure]) {
+      setWheelAngle(0, immediate);
+      return;
+    }
+    const [bx, by] = WHEEL_BASE[figure];
+    const base =
+      (Math.atan2(by * innerHeight, bx * innerWidth) * 180) / Math.PI;
+    let target = 180 - base;
+    target = (((target + 180) % 360) + 360) % 360 - 180;
+    setWheelAngle(target, immediate);
+  }
+
+  function setFocusScale(figure) {
+    if (!wheelEl) return;
+    if (!wheelEnabled() || !figure) {
+      wheelEl.style.removeProperty("--focus-scale");
+      return;
+    }
+    const radius = 0.25 * Math.hypot(innerWidth, innerHeight);
+    const half = Math.min(512, 0.44 * Math.min(innerWidth, innerHeight)) / 2;
+    const stageX = innerWidth / 2 - radius;
+    const bubbleWidth = Math.min(544, innerWidth - 32);
+    const bubbleLeft = innerWidth - bubbleWidth - 16;
+    const margin = 12;
+    const leftRoom = stageX - margin;
+    const rightRoom = bubbleLeft - margin - stageX;
+    const scale = Math.max(
+      0.55,
+      Math.min(1, leftRoom / half, rightRoom / half),
+    );
+    wheelEl.style.setProperty("--focus-scale", scale.toFixed(3));
+  }
+
+  function applyScene(mode, figure, immediate) {
     const next = mode === "focus" || mode === "overview" ? mode : "emblem";
+    sceneMode = next;
+    sceneFigure = next === "focus" ? figure || "" : "";
     document.body.dataset.scene = next;
     document.body.dataset.figure = next === "focus" ? figure || "" : "";
+    const wheelOn = wheelEnabled();
+    if (next === "focus" && figure) {
+      stageWheel(figure, immediate);
+      setFocusScale(figure);
+    } else {
+      setWheelAngle(0, immediate);
+      setFocusScale("");
+    }
     const indexHost = document.getElementById("idx-agent");
     if (indexHost) {
       const side =
-        next === "focus" && (figure === "human" || figure === "chip")
+        !wheelOn &&
+        next === "focus" &&
+        (figure === "human" || figure === "chip")
           ? "left"
           : "right";
       indexHost.dataset.lodoliteSide = side;
@@ -61,6 +147,16 @@
       return;
     }
     applyScene(detail.mode, detail.figure);
+  });
+
+  window.addEventListener("resize", () => {
+    if (resizeTimer) {
+      clearTimeout(resizeTimer);
+    }
+    resizeTimer = window.setTimeout(() => {
+      resizeTimer = 0;
+      applyScene(sceneMode, sceneFigure, true);
+    }, 140);
   });
 
   const figureButtons = Array.from(document.querySelectorAll(".figure-button"));

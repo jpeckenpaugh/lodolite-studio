@@ -76,16 +76,24 @@
       #model-shadows {
         position: fixed;
         inset: 0;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: 1fr 1fr;
-        place-items: center;
         z-index: 0;
         pointer-events: none;
       }
+      #figure-wheel {
+        position: absolute;
+        inset: 0;
+        transform-origin: 50% 50%;
+        transform: rotate(var(--wheel-angle, 0deg));
+        transition: transform 1000ms cubic-bezier(.45, 0, .55, 1);
+        will-change: transform;
+      }
+      #figure-wheel.is-instant,
+      #figure-wheel.is-instant .figure-inner {
+        transition: none !important;
+      }
       .model-shadow {
-        width: min(512px, 44vmin);
-        height: min(512px, 44vmin);
+        width: 100%;
+        height: 100%;
         object-fit: contain;
         opacity: .1;
         filter: saturate(1.06) brightness(1.35) contrast(1);
@@ -101,20 +109,38 @@
         transform: scale(1);
       }
       .figure-button {
-        width: 100%;
-        height: 100%;
-        display: grid;
-        place-items: center;
+        position: absolute;
+        left: var(--wx, 25%);
+        top: var(--wy, 25%);
+        width: min(512px, 44vmin);
+        height: min(512px, 44vmin);
         padding: 0;
         border: 0;
         background: none;
         cursor: pointer;
         border-radius: 18px;
         pointer-events: auto;
+        transform: translate(-50%, -50%);
+      }
+      .figure-button[data-figure="gem"] { --wx: 25%; --wy: 25%; }
+      .figure-button[data-figure="human"] { --wx: 75%; --wy: 25%; }
+      .figure-button[data-figure="buddha"] { --wx: 25%; --wy: 75%; }
+      .figure-button[data-figure="chip"] { --wx: 75%; --wy: 75%; }
+      .figure-inner {
+        display: block;
+        width: 100%;
+        height: 100%;
+        transform: rotate(calc(-1 * var(--wheel-angle, 0deg)));
+        transform-origin: center;
+        transition: transform 1000ms cubic-bezier(.45, 0, .55, 1);
       }
       .figure-button:focus-visible {
+        outline: none;
+      }
+      .figure-button:focus-visible .figure-inner {
         outline: 2px solid #2563eb;
         outline-offset: -14%;
+        border-radius: 18px;
       }
       body[data-scene="overview"] .model-shadow {
         opacity: .6;
@@ -122,7 +148,7 @@
       }
       body[data-scene="focus"] .model-shadow.is-featured {
         opacity: .82;
-        transform: scale(1);
+        transform: scale(var(--focus-scale, 1));
       }
       body[data-scene="emblem"] .model-shadow {
         opacity: .1;
@@ -144,6 +170,8 @@
         transition: opacity 1.2s cubic-bezier(.45, 0, .55, 1);
       }
       @media (prefers-reduced-motion: reduce) {
+        #figure-wheel,
+        .figure-inner,
         .model-shadow,
         .center-gem,
         #boot { transition: none; }
@@ -343,7 +371,7 @@
         color: #141414;
       }
     </style>
-    <script defer src="boot.js?v=23"></script>
+    <script defer src="boot.js?v=24"></script>
     <script src="https://idx.getops.net/idx.js?v=75" defer></script>
     <script defer src="index-skin.js?v=9"></script>
   </head>
@@ -374,18 +402,20 @@
         <span class="orbit orbit--inner"><span class="orbit-face"></span></span>
       </div>
       <div id="model-shadows" role="group" aria-label="The four Lodolite figures">
-        <button type="button" class="figure-button" data-figure="gem" aria-label="The Crystal">
-          <img class="model-shadow is-featured" data-model="gem" src="shadows/gem.png?v=2" alt="">
-        </button>
-        <button type="button" class="figure-button" data-figure="human" aria-label="The Human">
-          <img class="model-shadow" data-model="human" src="shadows/human.png?v=2" alt="">
-        </button>
-        <button type="button" class="figure-button" data-figure="buddha" aria-label="The Agent">
-          <img class="model-shadow" data-model="buddha" src="shadows/buddha.png?v=2" alt="">
-        </button>
-        <button type="button" class="figure-button" data-figure="chip" aria-label="The Chip">
-          <img class="model-shadow" data-model="chip" src="shadows/chip.png?v=2" alt="">
-        </button>
+        <div id="figure-wheel">
+          <button type="button" class="figure-button" data-figure="gem" aria-label="The Crystal">
+            <span class="figure-inner"><img class="model-shadow is-featured" data-model="gem" src="shadows/gem.png?v=2" alt=""></span>
+          </button>
+          <button type="button" class="figure-button" data-figure="human" aria-label="The Human">
+            <span class="figure-inner"><img class="model-shadow" data-model="human" src="shadows/human.png?v=2" alt=""></span>
+          </button>
+          <button type="button" class="figure-button" data-figure="buddha" aria-label="The Agent">
+            <span class="figure-inner"><img class="model-shadow" data-model="buddha" src="shadows/buddha.png?v=2" alt=""></span>
+          </button>
+          <button type="button" class="figure-button" data-figure="chip" aria-label="The Chip">
+            <span class="figure-inner"><img class="model-shadow" data-model="chip" src="shadows/chip.png?v=2" alt=""></span>
+          </button>
+        </div>
       </div>
       <div class="center-gem" aria-hidden="true">
         <svg viewBox="0 0 100 100" focusable="false">
