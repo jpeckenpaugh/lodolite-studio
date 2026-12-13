@@ -91,7 +91,7 @@
       const style = document.createElement('style');
       style.id = 'ldlt-tour-style';
       style.textContent = `
-        #idx-agent:not([data-ldlt-done="1"]) .bubble:not(:has([data-ldlt-tour])) {
+        :host(:not([data-ldlt-done="1"])) .bubble:not(:has([data-ldlt-tour])) {
           visibility: hidden;
         }
         .ldlt-tour-copy {
