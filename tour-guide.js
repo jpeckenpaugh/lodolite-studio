@@ -125,7 +125,8 @@
     }
 
     const contentTarget = bubble.querySelector('.bubble-body, .bubble-content') || bubble;
-    if (contentTarget.querySelector('[data-ldlt-tour]')) return true;
+    if (contentTarget.querySelector('[data-ldlt-tour]') || contentTarget.dataset.ldltDone === '1') return true;
+    const originalHTML = contentTarget.innerHTML;
     contentTarget.innerHTML = GREETING_HTML;
 
     if (!contentTarget.dataset.ldltBound) {
@@ -135,13 +136,18 @@
         if (!btn) return;
         const action = btn.getAttribute('data-tour-action');
         if (action === 'yes') {
+          contentTarget.dataset.ldltDone = '1';
+          const mascotBtn = root.querySelector('.mascot');
+          if (mascotBtn && !bubble.hidden && bubble.classList.contains('is-visible')) {
+            mascotBtn.click();
+          } else {
+            bubble.classList.remove('is-visible');
+            bubble.hidden = true;
+          }
           openSeekDepthFrame();
         } else if (action === 'else') {
-          contentTarget.innerHTML = `
-            <div class="ldlt-tour-copy" data-ldlt-tour="1">
-              <p>No problem! Feel free to explore Lodolite Studio, or click me anytime if you change your mind.</p>
-            </div>
-          `;
+          contentTarget.dataset.ldltDone = '1';
+          contentTarget.innerHTML = originalHTML;
         }
       });
     }
@@ -158,9 +164,5 @@
     setTimeout(() => observer.disconnect(), 15000);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', waitAndInstall, { once: true });
-  } else {
-    waitAndInstall();
-  }
+  waitAndInstall();
 })();
