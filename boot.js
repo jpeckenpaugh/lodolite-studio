@@ -324,7 +324,10 @@
     const { decoder, frameCount } = timeline;
     const stride = Math.round(frameCount / labels.length);
     const cache = new Map();
-    const cacheLimit = 12;
+    const cacheLimit = 64;
+    let currentTick = 0;
+    let spinFrame = 0;
+    let spinToken = 0;
 
     const frameAt = async (frameIndex) => {
       const index = ((Math.round(frameIndex) % frameCount) + frameCount) % frameCount;
@@ -349,18 +352,60 @@
       ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     };
 
-    const showModel = async (name) => {
+    const animateTo = (target, duration) => {
+      spinToken += 1;
+      const token = spinToken;
+      if (spinFrame) {
+        cancelAnimationFrame(spinFrame);
+        spinFrame = 0;
+      }
+      const startTick = currentTick;
+      const delta = target - startTick;
+      const startTime = performance.now();
+      const step = async (now) => {
+        if (token !== spinToken) return;
+        const t = Math.min(1, Math.max(0, (now - startTime) / duration));
+        const pos = startTick + delta * t;
+        currentTick = ((pos % frameCount) + frameCount) % frameCount;
+        try {
+          await paint(pos);
+        } catch (error) {}
+        if (token !== spinToken) return;
+        if (t < 1) {
+          spinFrame = requestAnimationFrame(step);
+        } else {
+          spinFrame = 0;
+          currentTick = ((target % frameCount) + frameCount) % frameCount;
+        }
+      };
+      spinFrame = requestAnimationFrame(step);
+    };
+
+    const showModel = (name) => {
       const index = shadowOrder.indexOf(name);
       if (index < 0) {
         return;
       }
-      const restTick = index * stride;
-      try {
-        await paint(restTick);
-      } catch (error) {
+      boot.setAttribute('aria-label', 'Lodolite ' + labels[index]);
+      const base = index * stride;
+      const current = ((currentTick % frameCount) + frameCount) % frameCount;
+      let target = base;
+      if (target < current - 0.5) {
+        target += frameCount;
+      }
+      if (Math.abs(target - current) < 1) {
+        if (spinFrame) {
+          spinToken += 1;
+          cancelAnimationFrame(spinFrame);
+          spinFrame = 0;
+        }
+        currentTick = base;
+        paint(base).catch(() => {});
         return;
       }
-      boot.setAttribute('aria-label', 'Lodolite ' + labels[index]);
+      const quarters = (target - current) / stride;
+      const duration = Math.round(Math.min(1900, 650 + quarters * 350));
+      animateTo(target, duration);
     };
 
     try {
