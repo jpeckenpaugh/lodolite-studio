@@ -129,6 +129,8 @@
 
     const contentTarget = bubble.querySelector('.bubble-body, .bubble-content') || bubble;
     if (host.dataset.ldltDone === '1' || contentTarget.querySelector('[data-ldlt-tour]')) return true;
+    const currentHTML = contentTarget.innerHTML.trim();
+    if (!currentHTML) return false;
     const originalHTML = contentTarget.innerHTML;
     contentTarget.innerHTML = GREETING_HTML;
 
