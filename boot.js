@@ -10,6 +10,9 @@
   const orbitRipples = new Map();
   const shadowModels = Array.from(document.querySelectorAll('.model-shadow'));
   const shadowOrder = ['gem', 'human', 'chip', 'buddha'];
+  let spinnerShowModel = null;
+  let pendingSpinnerModel = null;
+  let guided = false;
   const gemShadow = document.querySelector('.model-shadow[data-model="gem"]');
   if (gemShadow && new URLSearchParams(location.search).get('gem') !== 'classic') {
     gemShadow.src = 'shadows/gem-crystal.png';
@@ -20,6 +23,28 @@
       image.classList.toggle('is-featured', image.dataset.model === name);
     });
   }
+
+  function showStudioModel(name) {
+    if (!shadowOrder.includes(name)) {
+      return;
+    }
+    guided = true;
+    featureShadow(name);
+    turnOrbits(1);
+    rippleOrbits();
+    if (typeof spinnerShowModel === 'function') {
+      spinnerShowModel(name);
+    } else {
+      pendingSpinnerModel = name;
+    }
+  }
+
+  window.addEventListener('lodolite:model', (event) => {
+    const model = event && event.detail && event.detail.model;
+    if (typeof model === 'string') {
+      showStudioModel(model);
+    }
+  });
 
   function turnOrbits(steps = 1) {
     orbitRings.forEach((ring) => {
@@ -64,6 +89,9 @@
     const turnMs = duration / 4;
     for (let index = 0; index < 4; index += 1) {
       setTimeout(() => {
+        if (guided) {
+          return;
+        }
         turnOrbits(1);
         rippleOrbits();
         featureShadow(shadowOrder[(index + 1) % shadowOrder.length]);
@@ -220,6 +248,25 @@
       );
     };
 
+    const showModel = async (name) => {
+      const index = shadowOrder.indexOf(name);
+      if (index < 0) {
+        return;
+      }
+      current = index;
+      const restTick = index * stride;
+      tick = restTick;
+      target = restTick;
+      lastTime = undefined;
+      playing = false;
+      try {
+        await paint(restTick);
+      } catch (error) {
+        return;
+      }
+      boot.setAttribute('aria-label', 'Lodolite ' + labels[index]);
+    };
+
     try {
       await paint(0);
     } catch (error) {
@@ -239,6 +286,12 @@
         advance();
       }
     });
+    spinnerShowModel = showModel;
+    if (pendingSpinnerModel) {
+      const pending = pendingSpinnerModel;
+      pendingSpinnerModel = null;
+      showModel(pending);
+    }
   }
 
   function finish(interactive = false) {
@@ -249,7 +302,9 @@
       signalReady();
     }
     if (interactive) {
-      featureShadow('gem');
+      if (!guided) {
+        featureShadow('gem');
+      }
       enableSpin();
     }
   }
