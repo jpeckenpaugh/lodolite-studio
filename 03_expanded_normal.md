@@ -1,6 +1,6 @@
 # Lodolite expanded Normal layer
 
-These Normal entries extend the Deep-only detail nodes. They are intentionally not duplicated in Simple; the detail sections remain Deep/Normal layers.
+These Normal entries extend the detail subnodes. They sit between the short Simple versions and the longer Deep versions.
 
 ## Included Structures
 
