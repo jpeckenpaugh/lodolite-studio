@@ -187,6 +187,15 @@
     });
   });
 
+  const catalogueButton = document.querySelector("#catalogue-button");
+  if (catalogueButton) {
+    catalogueButton.addEventListener("click", () => {
+      try {
+        window.dispatchEvent(new CustomEvent("lodolite:catalogue"));
+      } catch (error) {}
+    });
+  }
+
   function showStudioModel(name) {
     if (!shadowOrder.includes(name)) {
       return;
