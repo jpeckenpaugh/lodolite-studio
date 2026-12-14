@@ -28,13 +28,21 @@
     .bubble {
       background-color: rgba(255, 255, 255, .9) !important;
     }
-    /* On phones, lift the bubble clear of the lower figures (Chip and Agent). */
+    /* On phones, lift the bubble clear of the lower figures (Chip and Agent).
+       Dynamic viewport units keep the top margin when mobile browser bars are shown. */
     @media (max-width: 759.98px) {
+      /* Keep tall, non-lifted bubbles inside the visible viewport too. */
+      .bubble {
+        max-height: min(46rem, calc(100vh - 148px - env(safe-area-inset-top, 0px)));
+        max-height: min(46rem, calc(100svh - 148px - env(safe-area-inset-top, 0px)));
+      }
       :host([data-lodolite-lift="up"]) .bubble-shell {
         transform: translateY(calc(116px - 25vh - 22vmin));
+        transform: translateY(calc(116px - 25dvh - 22dvmin));
       }
       :host([data-lodolite-lift="up"]) .bubble {
-        max-height: calc(75vh - 22vmin - 24px - env(safe-area-inset-top, 0px));
+        max-height: calc(75vh - 22vmin - 32px - env(safe-area-inset-top, 0px));
+        max-height: calc(75svh - 22svmin - 32px - env(safe-area-inset-top, 0px));
       }
     }
     @media (prefers-reduced-motion: reduce) {
