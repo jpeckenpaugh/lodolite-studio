@@ -24,6 +24,19 @@
         transform: translateX(-50%);
       }
     }
+    /* Let the active figure show faintly through the shared assistant's bubble. */
+    .bubble {
+      background-color: rgba(255, 255, 255, .9) !important;
+    }
+    /* On phones, lift the bubble clear of the lower figures (Chip and Agent). */
+    @media (max-width: 759.98px) {
+      :host([data-lodolite-lift="up"]) .bubble-shell {
+        transform: translateY(calc(116px - 25vh - 22vmin));
+      }
+      :host([data-lodolite-lift="up"]) .bubble {
+        max-height: calc(75vh - 22vmin - 24px - env(safe-area-inset-top, 0px));
+      }
+    }
     @media (prefers-reduced-motion: reduce) {
       .bubble-shell { transition: none; }
     }

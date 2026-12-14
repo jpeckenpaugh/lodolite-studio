@@ -132,6 +132,15 @@
           ? "left"
           : "right";
       indexHost.dataset.lodoliteSide = side;
+      if (
+        !wheelOn &&
+        next === "focus" &&
+        (figure === "chip" || figure === "buddha")
+      ) {
+        indexHost.dataset.lodoliteLift = "up";
+      } else {
+        indexHost.removeAttribute("data-lodolite-lift");
+      }
     }
     if (!boot.hasAttribute("data-ready")) {
       return;
