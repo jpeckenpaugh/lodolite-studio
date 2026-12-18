@@ -1,0 +1,515 @@
+/* Lodolite Studio — Projects mode (top-left trigger + wheel project cards). */
+
+/* Top-left trigger, matching #catalogue-button's glass treatment. */
+.projects-button {
+  position: fixed;
+  top: max(18px, calc(env(safe-area-inset-top, 0px) + 14px));
+  left: max(18px, calc(env(safe-area-inset-left, 0px) + 14px));
+  z-index: 1000000;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(120, 136, 158, .42);
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .94), rgba(241, 245, 249, .8));
+  color: #414c5c;
+  box-shadow:
+    0 8px 22px rgba(15, 23, 42, .14),
+    inset 0 1px 0 #fff;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    transform .2s ease,
+    border-color .2s ease,
+    color .2s ease,
+    background .2s ease,
+    box-shadow .2s ease;
+}
+
+.projects-button:hover,
+.projects-button:focus-visible {
+  transform: translateY(-1px);
+  border-color: #2563eb;
+  color: #1d4ed8;
+  box-shadow:
+    0 10px 26px rgba(37, 99, 235, .18),
+    inset 0 1px 0 #fff;
+}
+
+.projects-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.projects-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Tooltip sits to the right, opposite the catalogue tooltip. */
+.projects-button::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: .3rem .5rem;
+  border-radius: .45rem;
+  background: rgba(15, 23, 42, .88);
+  color: #fff;
+  font: 600 11px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s ease;
+}
+
+.projects-button:hover::after,
+.projects-button:focus-visible::after {
+  opacity: 1;
+}
+
+/* Hide page corner controls while the shared project embed overlay is open. */
+.idx-embed-open .projects-button,
+.idx-embed-open .catalogue-button {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* Active projects mode. */
+body[data-mode="projects"] #projects-button {
+  border-color: #2563eb;
+  color: #1d4ed8;
+  background: linear-gradient(160deg, rgba(239, 246, 255, .96), rgba(219, 234, 254, .84));
+  box-shadow:
+    0 10px 26px rgba(37, 99, 235, .2),
+    inset 0 1px 0 #fff;
+}
+
+body[data-mode="projects"] #projects-button:hover,
+body[data-mode="projects"] #projects-button:focus-visible {
+  border-color: #1d4ed8;
+  color: #1d4ed8;
+  box-shadow:
+    0 12px 28px rgba(37, 99, 235, .24),
+    inset 0 1px 0 #fff;
+}
+
+.projects-button[aria-disabled="true"],
+.projects-button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+  color: #6b7280;
+  border-color: rgba(120, 136, 158, .3);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .86), rgba(241, 245, 249, .72));
+  box-shadow:
+    0 4px 12px rgba(15, 23, 42, .08),
+    inset 0 1px 0 #fff;
+}
+
+.projects-button[aria-disabled="true"]:hover,
+.projects-button[aria-disabled="true"]:focus-visible,
+.projects-button:disabled:hover,
+.projects-button:disabled:focus-visible {
+  transform: none;
+  border-color: rgba(120, 136, 158, .3);
+  color: #6b7280;
+  box-shadow:
+    0 4px 12px rgba(15, 23, 42, .08),
+    inset 0 1px 0 #fff;
+}
+
+/* ---------- Project cards in the four wheel slots ---------- */
+
+.project-card {
+  display: none;
+}
+
+.figure-inner {
+  position: relative;
+}
+
+.figure-select {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 18px;
+  appearance: none;
+  -webkit-appearance: none;
+  color: inherit;
+  font: inherit;
+}
+
+.figure-select .model-shadow {
+  width: 100%;
+  height: 100%;
+}
+
+.figure-select:focus-visible {
+  outline: none;
+}
+
+body[data-mode="figures"] .figure-button:has(.figure-select:focus-visible) .figure-inner {
+  outline: 2px solid #2563eb;
+  outline-offset: -14%;
+  border-radius: 18px;
+}
+
+body[data-mode="projects"] .figure-button:has(.figure-select:focus-visible) .project-card {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+body[data-mode="projects"] .model-shadow {
+  display: none;
+}
+
+body[data-mode="projects"] .project-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: 6px 10px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: min(330px, 36vmin);
+  max-width: calc(100% - 12px);
+  height: auto;
+  padding: 15px 17px;
+  border: 1px solid rgba(120, 136, 158, .42);
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .94), rgba(241, 245, 249, .82));
+  box-shadow:
+    0 12px 30px rgba(15, 23, 42, .12),
+    inset 0 1px 0 #fff;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #1c1c1e;
+  text-align: left;
+  pointer-events: none;
+  user-select: none;
+  white-space: normal;
+  overflow: hidden;
+  opacity: .94;
+  transform: translate(-50%, -50%) scale(.92);
+  transition:
+    opacity .9s cubic-bezier(.45, 0, .55, 1),
+    transform .9s cubic-bezier(.45, 0, .55, 1),
+    border-color .2s ease,
+    box-shadow .2s ease;
+}
+
+.project-card > span {
+  display: block;
+}
+
+.project-card > .project-glyph {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(120, 136, 158, .36);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .72);
+  color: #414c5c;
+  transition:
+    color .2s ease,
+    border-color .2s ease;
+}
+
+.project-glyph svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.project-kind {
+  flex: 1 1 0;
+  min-width: 0;
+  align-self: center;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: #5b6573;
+}
+
+.project-title {
+  flex: 1 1 100%;
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.25;
+  color: #1c1c1e;
+  overflow-wrap: anywhere;
+}
+
+.project-seam {
+  flex: 1 1 100%;
+  padding-left: 8px;
+  border-left: 2px solid rgba(120, 136, 158, .42);
+  color: #5b6573;
+  font-size: .78rem;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.project-kind:empty,
+.project-seam:empty {
+  display: none;
+}
+
+/* Active project card actions (desktop only; the INDEX panel mirrors them on phones). */
+.project-card > .project-actions {
+  display: none;
+  pointer-events: auto;
+}
+
+button.project-action {
+  margin: 0;
+  border: 0;
+  background: none;
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  color: inherit;
+}
+
+.project-actions .project-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: .74rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color .2s ease,
+    border-color .2s ease,
+    background .2s ease,
+    box-shadow .2s ease;
+}
+
+.project-actions .project-in-browser {
+  border-color: #2563eb;
+  background: rgba(37, 99, 235, .1);
+  color: #1d4ed8;
+}
+
+.project-actions .project-new-tab {
+  border-color: rgba(120, 136, 158, .42);
+  background: rgba(255, 255, 255, .66);
+  color: #414c5c;
+}
+
+.project-actions .project-in-browser:hover,
+.project-actions .project-in-browser:focus-visible {
+  border-color: #1d4ed8;
+  background: #2563eb;
+  color: #fff;
+}
+
+.project-actions .project-new-tab:hover,
+.project-actions .project-new-tab:focus-visible {
+  border-color: #2563eb;
+  background: rgba(239, 246, 255, .96);
+  color: #1d4ed8;
+}
+
+.project-actions .project-action:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@media (min-width: 761px) {
+  body[data-mode="projects"] .project-card.is-featured .project-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 2px;
+  }
+}
+
+/* Hover / focus feedback on the button (the card itself ignores pointer events). */
+body[data-mode="projects"] .figure-button:hover .project-card,
+body[data-mode="projects"] .figure-button:has(.figure-select:focus-visible) .project-card {
+  border-color: #2563eb;
+  box-shadow:
+    0 16px 34px rgba(15, 23, 42, .14),
+    0 6px 18px rgba(37, 99, 235, .12),
+    inset 0 1px 0 #fff;
+}
+
+body[data-mode="projects"]:not([data-scene="focus"]) .figure-button:hover .project-card,
+body[data-mode="projects"]:not([data-scene="focus"]) .figure-button:has(.figure-select:focus-visible) .project-card {
+  transform: translate(-50%, calc(-50% - 2px)) scale(.93);
+}
+
+body[data-mode="projects"] .figure-button:hover .project-glyph,
+body[data-mode="projects"] .figure-button:has(.figure-select:focus-visible) .project-glyph,
+body[data-mode="projects"] .project-card.is-featured .project-glyph {
+  color: #1d4ed8;
+  border-color: rgba(37, 99, 235, .4);
+}
+
+/* Focused card (class set by boot.js on lodolite:scene). */
+body[data-mode="projects"] .project-card.is-featured {
+  transform: translate(-50%, -50%) scale(var(--focus-scale, 1));
+  border-color: #2563eb;
+  box-shadow:
+    0 0 0 3px rgba(37, 99, 235, .18),
+    0 20px 44px rgba(37, 99, 235, .2),
+    inset 0 1px 0 #fff;
+  opacity: 1;
+  z-index: 3;
+}
+
+/* While focused, de-emphasise the other three cards. */
+body[data-mode="projects"][data-scene="focus"] .project-card:not(.is-featured) {
+  opacity: .12;
+  transform: translate(-50%, -50%) scale(.58);
+  z-index: 1;
+}
+
+/* Hide figure-only centre visuals in projects mode; keep orbits and wordmark. */
+body[data-mode="projects"] #boot {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+body[data-mode="projects"] .center-gem {
+  opacity: .28 !important;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 760px) {
+  body[data-mode="projects"] .project-card {
+    width: min(220px, 36vmin);
+    max-width: calc(100% - 10px);
+    gap: 5px 8px;
+    padding: 12px 13px;
+    border-radius: 16px;
+  }
+
+  body[data-mode="projects"] .project-card .project-actions {
+    display: none !important;
+  }
+
+  .project-glyph {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+  }
+
+  .project-glyph svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .project-kind {
+    font-size: .58rem;
+    letter-spacing: .07em;
+  }
+
+  .project-title {
+    font-size: .95rem;
+  }
+
+  .project-seam {
+    padding-left: 6px;
+    font-size: .7rem;
+    line-height: 1.3;
+  }
+}
+
+@media (max-width: 600px) {
+  .projects-button {
+    top: max(14px, calc(env(safe-area-inset-top, 0px) + 10px));
+    left: max(14px, calc(env(safe-area-inset-left, 0px) + 10px));
+    width: 40px;
+    height: 40px;
+  }
+
+  .projects-button::after {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  body[data-mode="projects"] .project-card {
+    width: min(150px, 36vmin);
+    max-width: calc(100% - 8px);
+    gap: 4px 7px;
+    padding: 10px 11px;
+    border-radius: 14px;
+  }
+
+  .project-glyph {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+
+  .project-glyph svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .project-kind {
+    font-size: .55rem;
+    letter-spacing: .06em;
+  }
+
+  .project-title {
+    font-size: .85rem;
+    line-height: 1.2;
+  }
+
+  body[data-mode="projects"] .project-card .project-seam {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projects-button,
+  .projects-button::after,
+  .project-card,
+  .project-glyph,
+  .project-actions .project-action {
+    transition: none;
+  }
+
+  .projects-button:hover,
+  .projects-button:focus-visible {
+    transform: none;
+  }
+
+  body[data-mode="projects"]:not([data-scene="focus"]) .figure-button:hover .project-card,
+  body[data-mode="projects"]:not([data-scene="focus"]) .figure-button:has(.figure-select:focus-visible) .project-card {
+    transform: translate(-50%, -50%) scale(.92);
+  }
+}

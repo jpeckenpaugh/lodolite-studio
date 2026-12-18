@@ -134,14 +134,6 @@
         transform-origin: center;
         transition: transform 1000ms cubic-bezier(.45, 0, .55, 1);
       }
-      .figure-button:focus-visible {
-        outline: none;
-      }
-      .figure-button:focus-visible .figure-inner {
-        outline: 2px solid #2563eb;
-        outline-offset: -14%;
-        border-radius: 18px;
-      }
       body[data-scene="overview"] .model-shadow {
         opacity: .6;
         transform: scale(.9);
@@ -462,11 +454,13 @@
         overflow: visible;
       }
     </style>
+    <link rel="stylesheet" href="projects.css?v=1" />
     <script defer src="boot.js?v=28"></script>
-    <script src="https://idx.getops.net/idx.js?v=09b036b" defer></script>
-    <script defer src="index-skin.js?v=12"></script>
+    <script src="https://idx.getops.net/idx.js?v=4d672b0" data-idx-site="lodolite.studio" defer></script>
+    <script defer src="projects.js?v=1"></script>
+    <script defer src="index-skin.js?v=14"></script>
   </head>
-  <body>
+  <body data-mode="figures">
     <svg class="glass-defs" aria-hidden="true" focusable="false">
       <defs>
         <filter id="brushed-glass" x="-10%" y="-10%" width="120%" height="120%">
@@ -494,18 +488,26 @@
       </div>
       <div id="model-shadows" role="group" aria-label="The four Lodolite figures">
         <div id="figure-wheel">
-          <button type="button" class="figure-button" data-figure="gem" aria-label="The Crystal">
-            <span class="figure-inner"><img class="model-shadow is-featured" data-model="gem" src="shadows/gem.png?v=2" alt=""></span>
-          </button>
-          <button type="button" class="figure-button" data-figure="human" aria-label="The Human">
-            <span class="figure-inner"><img class="model-shadow" data-model="human" src="shadows/human.png?v=2" alt=""></span>
-          </button>
-          <button type="button" class="figure-button" data-figure="buddha" aria-label="The Agent">
-            <span class="figure-inner"><img class="model-shadow" data-model="buddha" src="shadows/buddha.png?v=2" alt=""></span>
-          </button>
-          <button type="button" class="figure-button" data-figure="chip" aria-label="The Chip">
-            <span class="figure-inner"><img class="model-shadow" data-model="chip" src="shadows/chip.png?v=2" alt=""></span>
-          </button>
+          <div class="figure-button" data-figure="gem">
+            <span class="figure-inner">
+              <button type="button" class="figure-select" aria-label="The Crystal"><img class="model-shadow is-featured" data-model="gem" src="shadows/gem.png?v=2" alt=""></button>
+            </span>
+          </div>
+          <div class="figure-button" data-figure="human">
+            <span class="figure-inner">
+              <button type="button" class="figure-select" aria-label="The Human"><img class="model-shadow" data-model="human" src="shadows/human.png?v=2" alt=""></button>
+            </span>
+          </div>
+          <div class="figure-button" data-figure="buddha">
+            <span class="figure-inner">
+              <button type="button" class="figure-select" aria-label="The Agent"><img class="model-shadow" data-model="buddha" src="shadows/buddha.png?v=2" alt=""></button>
+            </span>
+          </div>
+          <div class="figure-button" data-figure="chip">
+            <span class="figure-inner">
+              <button type="button" class="figure-select" aria-label="The Chip"><img class="model-shadow" data-model="chip" src="shadows/chip.png?v=2" alt=""></button>
+            </span>
+          </div>
         </div>
       </div>
       <div class="center-gem" aria-hidden="true">
@@ -558,6 +560,22 @@
       <div id="boot" role="img" aria-label="Starting Lodolite Studio"></div>
       <div id="wordmark-shadow" aria-hidden="true"></div>
       <div id="wordmark" role="img" aria-label="Lodolite"></div>
+      <button
+        type="button"
+        id="projects-button"
+        class="projects-button"
+        aria-pressed="false"
+        aria-label="Switch to projects mode"
+        title="Projects"
+        data-tooltip="Projects"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/>
+          <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/>
+          <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/>
+          <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>
+        </svg>
+      </button>
       <button
         type="button"
         id="catalogue-button"

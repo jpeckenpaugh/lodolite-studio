@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "updated": "2026-12-18",
+  "title": "Lodolite projects",
+  "lede": "Four working seams where the ideas meet the machine.",
+  "projects": [
+    {
+      "id": "crates",
+      "slot": "gem",
+      "kind": "Crate index",
+      "title": "Lodolite crates",
+      "summary": "Deterministic, mostly no_std Rust building blocks for emulators, a software GPU, Brix appliances, games, numerics, data curation, and knowledge graphs.",
+      "seam": "The Chip, made portable: deterministic pieces you can add to your own machine.",
+      "url": "https://lodolite.net/",
+      "embed": { "url": "https://lodolite.net/", "title": "Lodolite crates", "allow": "clipboard-read; clipboard-write", "autostart": true },
+      "cta": "Browse the crate index",
+      "links": [
+        { "label": "crates.io", "url": "https://crates.io/users/jpeckenpaugh" }
+      ],
+      "stats": [
+        { "label": "crates", "value": "67" },
+        { "label": "families", "value": "9" }
+      ],
+      "tags": ["Rust", "no_std", "state machines"],
+      "ideas": ["chip", "crystal"],
+      "glyph": "crates",
+      "status": "live",
+      "answers": {
+        "simple": [
+          { "type": "p", "text": "A library of small, deterministic Rust pieces. Each one is a rule-based machine you can add to your own program, from games and puzzles to an ARM emulator and a tiny database." }
+        ],
+        "normal": [
+          { "type": "p", "text": "Lodolite crates is the published library behind the studio's experiments. The crates are deterministic and mostly no_std, so the same input produces the same result across machines, and many of them can run in a browser." },
+          { "type": "ul", "items": [
+            "67 crates in 9 families: ARM & machines, GPU, Brix, games & RL, compute & data, terminal & display, numerics, data curation, and graphs & knowledge.",
+            "Each crate has docs, source, and a cargo add command on the index.",
+            "The index is built from crates.io metadata; the full set is also on crates.io."
+          ] }
+        ],
+        "deep": [
+          { "type": "p", "text": "The crate index is the portable layer of Lodolite's systems work: deterministic state machines and contracts small enough to embed anywhere and explicit enough to replay step by step." },
+          { "type": "ul", "items": [
+            "The ldlt-arm crates provide a deterministic A32 core, Versatile Express machine, Linux boot layer, and 9P2000.u transport compiled for wasm32.",
+            "ldlt-gles, ldlt-gpu-protocol, and ldlt-gpu-device define a software GLES capability profile and a frozen GPU command stream.",
+            "ldlt-brix-core and ldlt-kiln define the appliance contract and its reproducible build and verification toolchain.",
+            "Games such as Chess, Checkers, Byte-Y-Mice, Minesweeper, Colour Cube, Theseus, UMPIRE, and tic-tac-toe ship as replayable state machines with RL surfaces.",
+            "ldlt-npu simulates a weight-stationary systolic NPU; ldlt-sql is a zero-dependency read-only SQLite query engine; ldlt-fiveseven and lterm cover terminal text and rendering.",
+            "Numerics and data curation are represented by numrust and the limpia PII rule set across Latin American and Iberian jurisdictions."
+          ] },
+          { "type": "p", "text": "Browse by family on the index; every entry links to docs.rs, the repository, and crates.io." }
+        ]
+      }
+    },
+    {
+      "id": "rubyos",
+      "slot": "human",
+      "kind": "Guest OS · contribution",
+      "title": "RubyOS",
+      "summary": "Largo's operating system written in Ruby, compiled to WebAssembly. This link opens three live views side by side — desktop, tablet, and mobile — in the QA & Debug scenario.",
+      "seam": "The Human's workbench: a whole computer to open, change, and share.",
+      "url": "https://rubyos.lodolite.studio/?views=desktop%2Ctablet%2Cmobile&scenario=qa",
+      "embed": { "url": "https://rubyos.lodolite.studio/?views=desktop%2Ctablet%2Cmobile&scenario=qa", "title": "RubyOS", "allow": "clipboard-read; clipboard-write", "autostart": true },
+      "cta": "Open RubyOS in three views",
+      "links": [
+        { "label": "Upstream source", "url": "https://github.com/Largo/rubyos" }
+      ],
+      "stats": [
+        { "label": "views", "value": "3" },
+        { "label": "scenarios", "value": "3" }
+      ],
+      "tags": ["Ruby", "WASM", "OS", "contribution"],
+      "ideas": ["human"],
+      "glyph": "rubyos",
+      "status": "live",
+      "note": "RubyOS is an independent project by Largo; this page is its browser build.",
+      "answers": {
+        "simple": [
+          { "type": "p", "text": "RubyOS is an operating system written in Ruby. Here it is compiled to WebAssembly so a desktop, Ruby editor, live prompt, music player, and games run in the browser — with desktop, tablet, and mobile views side by side." }
+        ],
+        "normal": [
+          { "type": "p", "text": "RubyOS is an independent project by Largo. On a PC its kernel boots on x86-64; in this browser build the same Ruby is compiled to WebAssembly by Spinel and runs directly in the tab, with no emulator in between." },
+          { "type": "ul", "items": [
+            "The QA & Debug link opens Desktop, Tablet, and Mobile side by side, each an independent RubyOS instance.",
+            "The same window manager, drivers, scheduler, and live Ruby prompt as the PC build connect to browser storage and a page-side network router.",
+            "Lodolite contributions to upstream RubyOS include the X-ray 2D map and its graph-data pipeline."
+          ] },
+          { "type": "p", "text": "Source and the QEMU build live at github.com/Largo/rubyos." }
+        ],
+        "deep": [
+          { "type": "p", "text": "The browser host is a small hypervisor around RubyOS's WebAssembly build: each viewport gets its own worker, memory, canvas, and input and screen connection, while the page supplies virtual hardware." },
+          { "type": "ul", "items": [
+            "Screen and input go to a canvas; disk persists in browser storage; network packets are answered by the page as a router that makes the corresponding web requests.",
+            "RubyOS relies on recent browser features: Fibers switch stacks with JSPI, and integers are 64-bit via 64-bit memory.",
+            "Scenarios arrange useful apps across views: Gamer (Checkers, Byte-Y-Mice, Chess), QA & Debug (checkers.rb in Code, X-ray map, Checkers), and Math Homework (Notes, Calculator).",
+            "A PC kernel can also be booted slowly inside QEMU Wasm, and a share link can carry a Ruby program into the editor."
+          ] },
+          { "type": "p", "text": "Contribution note: Lodolite's work here is a contribution to Largo's RubyOS, not a separate operating system." }
+        ]
+      }
+    },
+    {
+      "id": "arm",
+      "slot": "chip",
+      "kind": "ARM emulator",
+      "title": "Lodolite ARM",
+      "summary": "A no_std Rust A32 core, Versatile Express machine, and 9P share compiled to wasm32 under a thin JavaScript hypervisor. Open the Linux console to boot a kernel from 2.6.39.4 through 6.19.14 in a serial terminal, or snapshot and resume the whole machine.",
+      "seam": "The Chip, all the way down: an ARM machine small enough for a browser tab.",
+      "url": "https://arm.lodolite.studio/",
+      "embed": { "url": "https://arm.lodolite.studio/linux/?kernel=5.15", "title": "Lodolite ARM", "allow": "", "autostart": true },
+      "cta": "Open the Linux console",
+      "links": [
+        { "label": "Linux 5.15.227 console", "url": "https://arm.lodolite.studio/linux/?kernel=5.15" }
+      ],
+      "stats": [
+        { "label": "kernels", "value": "5" },
+        { "label": "core", "value": "A32 → wasm32" }
+      ],
+      "tags": ["Rust", "no_std", "ARM", "Linux", "WASM"],
+      "ideas": ["chip"],
+      "glyph": "arm",
+      "status": "live",
+      "answers": {
+        "simple": [
+          { "type": "p", "text": "Lodolite ARM is a deterministic ARM processor emulator written in Rust without an operating-system dependency. It runs in the browser and can boot real Linux kernels in a serial terminal." }
+        ],
+        "normal": [
+          { "type": "p", "text": "The ldlt-arm stack provides a no_std A32 CPU core, a Versatile Express machine with devices, a 9P2000.u share, and a Linux boot layer, compiled to wasm32." },
+          { "type": "ul", "items": [
+            "The browser page picks a kernel from 2.6.39.4, 3.19.8, 4.19.325, 5.15.227, or 6.19.14 and boots it to a busybox shell on ttyAMA0.",
+            "A thin JavaScript hypervisor only loads the kernel blobs, schedules bounded CPU slices, maps keys, and blits the framebuffer; the machine and terminal live in the Wasm module.",
+            "Clock speed, RAM, terminal size, keyboard input, and full-machine snapshots are available from the controls."
+          ] },
+          { "type": "p", "text": "The Linux 5.15.227 link jumps straight to that kernel; the landing page explains the stack." }
+        ],
+        "deep": [
+          { "type": "p", "text": "The point of ldlt-arm is determinism all the way down: an A32 core whose state is explicit, a fixed board model, reproducible boot inputs, and a browser host small enough to audit." },
+          { "type": "ul", "items": [
+            "ldlt-arm-core implements the A32 core with Bus and Host seams, CP15, and MMU; ldlt-arm-devs supplies the Versatile Express platform and devices; ldlt-arm9p provides deterministic 9P2000.u; ldlt-arm-linux and ldlt-arm-linux-wasm package Linux boot for the browser.",
+            "Snapshots copy the whole linear memory and wasm globals, so a booted guest can be restored without replaying the kernel boot.",
+            "The same A32 stack also runs the freestanding Lodolite game appliance — UMPIRE, Checkers, Theseus, Lokarta, Chess, Minesweeper, Colour Cube, and Byte-Y-Mice — as a real ARM binary compiled to wasm32.",
+            "The Linux console is one entry in the wider Lodolite Brix story; it works across viewports with a mobile key bar."
+          ] },
+          { "type": "p", "text": "Related crates: ldlt-arm-core, ldlt-arm-devs, ldlt-arm-linux, ldlt-arm-linux-wasm, and ldlt-arm9p." }
+        ]
+      }
+    },
+    {
+      "id": "brix",
+      "slot": "buddha",
+      "kind": "Rust appliance",
+      "title": "Lodolite Brix",
+      "summary": "A deterministic appliance that runs in the browser. Boot it, step or play, and watch its ticks, frames, state digest, and assertions.",
+      "seam": "The Chip, running: a whole appliance you can boot, step, and replay.",
+      "url": "https://brix.lodolite.studio/",
+      "embed": { "url": "https://brix.lodolite.studio/", "title": "Lodolite Brix", "allow": "", "autostart": true },
+      "cta": "Boot an appliance",
+      "stats": [
+        { "label": "scripted scenarios", "value": "11" },
+        { "label": "frame", "value": "800 × 600" }
+      ],
+      "tags": ["Rust", "WASM", "deterministic"],
+      "ideas": ["chip"],
+      "glyph": "brix",
+      "status": "live",
+      "answers": {
+        "simple": [
+          { "type": "p", "text": "Lodolite Brix is a deterministic Rust appliance that runs in the browser. You can boot it, step or play it, and watch its ticks, frames, state digest, and assertion checks." }
+        ],
+        "normal": [
+          { "type": "p", "text": "Brix is Lodolite's model of a computation appliance: a self-contained state machine plus a host that executes it in bounded steps and exposes what happened." },
+          { "type": "ul", "items": [
+            "The page provides Boot/Reset, Step, and Play controls, plus live telemetry: ticks, frames, a 64-bit state digest, and pass/fail assertions.",
+            "Eleven scripted scenarios range from a System Audit and Minesweeper walks to Checkers and Chess missions, two-VM relay tests, a quad-VM duels mission, and a multi-display cockpit.",
+            "Scenarios are loaded from the missions manifest, so the set can grow without changing the page."
+          ] },
+          { "type": "p", "text": "The appliance itself runs as WebAssembly; the host schedules and reports." }
+        ],
+        "deep": [
+          { "type": "p", "text": "Lodolite Brix makes deterministic behavior observable. A scenario is a script of inputs and expectations against an appliance, with assertions evaluating the same state transitions the host steps through." },
+          { "type": "ul", "items": [
+            "The scenario set includes single-appliance systems and multi-VM configurations connected over a broker relay; state digests track zero-drift convergence between separate Wasm guests.",
+            "The flagship multi-display cockpit runs three appliances across four displays, completing a 101-turn Checkers match and a three-game Chess trilogy.",
+            "Keys and input are scripted, pauses are compressed for replay, and failure stops playback at the failed assertion.",
+            "ldlt-brix-core, ldlt-kiln, and related Rust crates provide the underlying appliance contract and reproducible build and verification toolchain.",
+            "The INDEX cube can observe scenario events and react while missions run, without owning core appliance state."
+          ] },
+          { "type": "p", "text": "Brix is the runtime seam where the deterministic crates become something you can watch step by step." }
+        ]
+      }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 (async () => {
   const boot = document.querySelector('#boot');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isProjectsMode = () => document.body.dataset.mode === "projects";
   const orbitRings = [
     { el: document.querySelector('.orbit--inner .orbit-face'), step: -30 },
     { el: document.querySelector('.orbit--mid .orbit-face'), step: 30 },
@@ -21,6 +22,19 @@
   function featureShadow(name) {
     shadowModels.forEach((image) => {
       image.classList.toggle('is-featured', image.dataset.model === name);
+    });
+    document.querySelectorAll('.project-card').forEach((card) => {
+      card.classList.toggle('is-featured', card.dataset.slot === name);
+    });
+    document.querySelectorAll('.figure-button').forEach((button) => {
+      const select = button.querySelector('.figure-select');
+      button.removeAttribute('aria-current');
+      if (!select) return;
+      if (name && button.dataset.figure === name) {
+        select.setAttribute('aria-current', 'true');
+      } else {
+        select.removeAttribute('aria-current');
+      }
     });
   }
 
@@ -46,6 +60,7 @@
   let wheelAngle = 0;
   let sceneMode = "emblem";
   let sceneFigure = "";
+  let scenePendingReady = false;
   let resizeTimer = 0;
 
   function wheelEnabled() {
@@ -95,13 +110,34 @@
       return;
     }
     const radius = 0.25 * Math.hypot(innerWidth, innerHeight);
-    const half = Math.min(512, 0.44 * Math.min(innerWidth, innerHeight)) / 2;
     const stageX = innerWidth / 2 - radius;
     const bubbleWidth = Math.min(544, innerWidth - 32);
     const bubbleLeft = innerWidth - bubbleWidth - 16;
     const margin = 12;
     const leftRoom = stageX - margin;
     const rightRoom = bubbleLeft - margin - stageX;
+    const verticalRoom = innerHeight / 2 - margin;
+    if (isProjectsMode()) {
+      const card = Array.from(document.querySelectorAll(".project-card")).find(
+        (item) => item.dataset.slot === figure,
+      );
+      const cardWidth = card && card.offsetWidth > 0 ? card.offsetWidth : 300;
+      const cardHeight = card && card.offsetHeight > 0 ? card.offsetHeight : 160;
+      const halfW = cardWidth / 2;
+      const halfH = cardHeight / 2;
+      const scale = Math.max(
+        0.55,
+        Math.min(
+          1,
+          leftRoom / halfW,
+          rightRoom / halfW,
+          verticalRoom / halfH,
+        ),
+      );
+      wheelEl.style.setProperty("--focus-scale", scale.toFixed(3));
+      return;
+    }
+    const half = Math.min(512, 0.44 * Math.min(innerWidth, innerHeight)) / 2;
     const scale = Math.max(
       0.55,
       Math.min(1, leftRoom / half, rightRoom / half),
@@ -118,7 +154,6 @@
     const wheelOn = wheelEnabled();
     if (next === "focus" && figure) {
       stageWheel(figure, immediate);
-      setFocusScale(figure);
     } else {
       setWheelAngle(0, immediate);
       setFocusScale("");
@@ -143,17 +178,21 @@
       }
     }
     if (!boot.hasAttribute("data-ready")) {
+      if (next === "focus" && figure) setFocusScale(figure);
+      scenePendingReady = true;
       return;
     }
+    scenePendingReady = false;
     if (next === "focus" && figure) {
       featureShadow(figure);
+      setFocusScale(figure);
       turnOrbits(1);
       rippleOrbits();
-      setSpinner(figure);
+      if (!isProjectsMode()) setSpinner(figure);
       return;
     }
     featureShadow("");
-    setSpinner("gem");
+    if (!isProjectsMode()) setSpinner("gem");
     if (next === "overview") {
       turnOrbits(1);
       rippleOrbits();
@@ -180,7 +219,14 @@
 
   const figureButtons = Array.from(document.querySelectorAll(".figure-button"));
   figureButtons.forEach((button) => {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", (event) => {
+      if (
+        event.target &&
+        typeof event.target.closest === "function" &&
+        event.target.closest(".project-actions")
+      ) {
+        return;
+      }
       if (!boot.hasAttribute("data-ready")) {
         return;
       }
@@ -189,9 +235,17 @@
         return;
       }
       try {
-        window.dispatchEvent(
-          new CustomEvent("lodolite:select", { detail: { figure } }),
-        );
+        if (isProjectsMode()) {
+          window.dispatchEvent(
+            new CustomEvent("lodolite:project-select", {
+              detail: { slot: figure },
+            }),
+          );
+        } else {
+          window.dispatchEvent(
+            new CustomEvent("lodolite:select", { detail: { figure } }),
+          );
+        }
       } catch (error) {}
     });
   });
@@ -206,6 +260,9 @@
   }
 
   function showStudioModel(name) {
+    if (isProjectsMode()) {
+      return;
+    }
     if (!shadowOrder.includes(name)) {
       return;
     }
@@ -217,6 +274,9 @@
   }
 
   window.addEventListener('lodolite:model', (event) => {
+    if (isProjectsMode()) {
+      return;
+    }
     const model = event && event.detail && event.detail.model;
     if (typeof model === 'string') {
       showStudioModel(model);
@@ -266,7 +326,7 @@
     const turnMs = duration / 4;
     for (let index = 0; index < 4; index += 1) {
       setTimeout(() => {
-        if (guided) {
+        if (guided || isProjectsMode()) {
           return;
         }
         turnOrbits(1);
@@ -453,8 +513,15 @@
       signalReady();
     }
     if (interactive) {
-      if (!guided) {
+      if (!guided && !isProjectsMode()) {
         featureShadow('gem');
+      }
+      if (
+        isProjectsMode() &&
+        scenePendingReady &&
+        document.body.dataset.scene
+      ) {
+        applyScene(sceneMode, sceneFigure, true);
       }
       enableSpin();
     }

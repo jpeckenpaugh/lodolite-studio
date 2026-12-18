@@ -85,8 +85,8 @@
       cancelPending();
       if (isOpen()) event.stopImmediatePropagation();
     }, { capture: true });
-    // A figure selection or catalogue request supersedes the guided greeting.
-    for (const type of ['lodolite:select', 'lodolite:catalogue']) {
+    // A figure selection, catalogue, mode or project request supersedes the guided greeting.
+    for (const type of ['lodolite:select', 'lodolite:catalogue', 'lodolite:mode', 'lodolite:project']) {
       window.addEventListener(type, cancelPending, { once: true });
     }
 
