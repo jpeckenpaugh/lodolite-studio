@@ -103,13 +103,15 @@
       "slot": "chip",
       "kind": "ARM emulator",
       "title": "Lodolite ARM",
-      "summary": "A no_std Rust A32 core, Versatile Express machine, and 9P share compiled to wasm32 under a thin JavaScript hypervisor. Open the Linux console to boot a kernel from 2.6.39.4 through 6.19.14 in a serial terminal, or snapshot and resume the whole machine.",
+      "summary": "A no_std Rust A32 core, Versatile Express machine, and 9P share compiled to wasm32 under a thin JavaScript hypervisor. Open the Linux console to boot 2.6.39.4 through 6.19.14 in a serial terminal, or snapshot and resume the whole machine. The Brix on Linux build here is an experiment and subset of Lodolite Brix, not a replacement for the full appliance at brix.lodolite.studio (including its 2p and 4p gaming scenarios).",
       "seam": "The Chip, all the way down: an ARM machine small enough for a browser tab.",
       "url": "https://arm.lodolite.studio/",
-      "embed": { "url": "https://arm.lodolite.studio/linux/?kernel=5.15", "title": "Lodolite ARM", "allow": "", "autostart": true },
+      "embed": { "url": "https://arm.lodolite.studio/linux/?variant=brix&kernel=5.15", "title": "Lodolite ARM", "allow": "", "autostart": true },
       "cta": "Open the Linux console",
       "links": [
-        { "label": "Linux 5.15.227 console", "url": "https://arm.lodolite.studio/linux/?kernel=5.15" }
+        { "label": "Brix on Linux 5.15 (subset build)", "url": "https://arm.lodolite.studio/linux/?variant=brix&kernel=5.15" },
+        { "label": "Generic Linux 5.15 (BusyBox shell)", "url": "https://arm.lodolite.studio/linux/?variant=generic&kernel=5.15" },
+        { "label": "Full Lodolite Brix (2p/4p gaming scenarios)", "url": "https://brix.lodolite.studio/" }
       ],
       "stats": [
         { "label": "kernels", "value": "5" },
@@ -126,11 +128,11 @@
         "normal": [
           { "type": "p", "text": "The ldlt-arm stack provides a no_std A32 CPU core, a Versatile Express machine with devices, a 9P2000.u share, and a Linux boot layer, compiled to wasm32." },
           { "type": "ul", "items": [
-            "The browser page picks a kernel from 2.6.39.4, 3.19.8, 4.19.325, 5.15.227, or 6.19.14 and boots it to a busybox shell on ttyAMA0.",
+            "The browser page picks a kernel from 2.6.39.4, 3.19.8, 4.19.325, 5.15.227, or 6.19.14 and boots either the Brix on Linux subset (Brix Desktop + Lodolite System Manager) or the original generic BusyBox shell on ttyAMA0.",
             "A thin JavaScript hypervisor only loads the kernel blobs, schedules bounded CPU slices, maps keys, and blits the framebuffer; the machine and terminal live in the Wasm module.",
             "Clock speed, RAM, terminal size, keyboard input, and full-machine snapshots are available from the controls."
           ] },
-          { "type": "p", "text": "The Linux 5.15.227 link jumps straight to that kernel; the landing page explains the stack." }
+          { "type": "p", "text": "Brix on Linux is an experiment and subset/build of Lodolite Brix, not a replacement for it. The full Lodolite Brix web appliance, including its 2p and 4p gaming scenarios, is at https://brix.lodolite.studio/." }
         ],
         "deep": [
           { "type": "p", "text": "The point of ldlt-arm is determinism all the way down: an A32 core whose state is explicit, a fixed board model, reproducible boot inputs, and a browser host small enough to audit." },
@@ -138,7 +140,7 @@
             "ldlt-arm-core implements the A32 core with Bus and Host seams, CP15, and MMU; ldlt-arm-devs supplies the Versatile Express platform and devices; ldlt-arm9p provides deterministic 9P2000.u; ldlt-arm-linux and ldlt-arm-linux-wasm package Linux boot for the browser.",
             "Snapshots copy the whole linear memory and wasm globals, so a booted guest can be restored without replaying the kernel boot.",
             "The same A32 stack also runs the freestanding Lodolite game appliance — UMPIRE, Checkers, Theseus, Lokarta, Chess, Minesweeper, Colour Cube, and Byte-Y-Mice — as a real ARM binary compiled to wasm32.",
-            "The Linux console is one entry in the wider Lodolite Brix story; it works across viewports with a mobile key bar."
+            "The Linux console is the Brix on Linux experiment: a subset/build of Lodolite Brix, not a replacement for it. The full Lodolite Brix web appliance, including its 2p and 4p gaming scenarios, lives at https://brix.lodolite.studio/."
           ] },
           { "type": "p", "text": "Related crates: ldlt-arm-core, ldlt-arm-devs, ldlt-arm-linux, ldlt-arm-linux-wasm, and ldlt-arm9p." }
         ]
